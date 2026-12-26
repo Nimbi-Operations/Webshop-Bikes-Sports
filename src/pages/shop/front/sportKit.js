@@ -4,6 +4,13 @@
 
 import { tNL } from '../../../i18n/tNL';
 
+/** Naam van de keuze op de productpagina: centimeters (al dan niet met een accu) zijn een framemaat. */
+export const keuzeNaam = (maten) => {
+  const lijst = (maten || []).map((x) => String(x || '').trim()).filter(Boolean);
+  if (!lijst.length) return tNL("Uitvoering");
+  return lijst.some((x) => /^\d{2}\s*cm\b/i.test(x) || splitSize(x).battery) ? tNL("Framemaat") : tNL("Maat");
+};
+
 const norm = (k) => String(k || '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
 // Kenmerken die al elders op de kaart of pagina staan, of geen getal zijn.
 const SKIP = ['fietstype', 'type', 'doelgroep', 'gender', 'merk', 'brand', 'kleur', 'color', 'maat', 'size'];

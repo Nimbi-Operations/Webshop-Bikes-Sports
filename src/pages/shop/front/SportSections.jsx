@@ -11,6 +11,7 @@ import { tNL, tNLt } from '../../../i18n/tNL';
 import { ThemeLink } from './ShopChrome';
 import { safeImg, nodeSlug } from './themeKit';
 import { useLoad, useSourceProducts } from './storeData';
+import { useAangeraakt } from './aangeraakt';
 import { ShopLook, productImg, fmtCount, brandStats } from './proKit';
 import { ProIcon } from './ProIcons';
 import { productPath } from '../productPath';
@@ -27,15 +28,16 @@ const nav = (go, to) => (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.b
 /** Index die elke ms verspringt over n items, tenzij gepauzeerd, n < 2 of de bezoeker minder beweging wil. */
 function useRotate(n, ms, paused) {
   const [i, setI] = useState(0);
+  const aangeraakt = useAangeraakt();
   useEffect(() => {
-    if (n < 2 || paused || reduced()) return undefined;
+    if (n < 2 || paused || !aangeraakt || reduced()) return undefined;
     const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % n); }, ms);
     return () => clearInterval(t);
-  }, [n, ms, paused]);
+  }, [n, ms, paused, aangeraakt]);
   return [n ? i % n : 0, setI];
 }
 
-function HeroSlide({ api, p, active, badge, root, go, first }) {
+function HeroSlide({ api, p, active, badge, root, go, first, foto = true, onFoto }) {
   const { money } = useContext(ShopLook);
   const [d] = useLoad(api, active ? `pd|${p.ref}` : null, () => api(`/products/${enc(p.ref)}`));
   const attrs = d ? shownAttributes(d.attributes) : [];
@@ -48,7 +50,7 @@ function HeroSlide({ api, p, active, badge, root, go, first }) {
   return (
     <div className="shop-sport-slide" role="group" aria-roledescription={tNL("dia")} aria-hidden={active ? undefined : 'true'} ref={(el) => { if (el) el.inert = !active; }}>
       <a href={`${root}${to}`} onClick={nav(go, to)} className="shop-sport-slide-media" tabIndex={-1}>
-        {img && <img {...imgAttrs(img, '(min-width: 1024px) 40vw, 100vw')} width={1200} height={900} alt={productAlt(p)} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} />}
+        {img && foto && <img {...imgAttrs(img, '(min-width: 1024px) 40vw, 88vw')} onLoad={onFoto} onError={onFoto} width={1200} height={900} alt={productAlt(p)} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} />}
         <span className="shop-sport-badges">
           {badge && <span className="shop-sport-badge">{badge}</span>}
           {sale && <span className="shop-sport-deal">−{money(off)}</span>}
@@ -77,7 +79,8 @@ function HeroSlide({ api, p, active, badge, root, go, first }) {
   );
 }
 
-function HeroCarousel({ api, s, root, go }) {
+/** verder: de eerste foto staat er; pas dan de foto's van de andere dia's ophalen (op een trage verbinding zaten ze elkaar in de weg). */
+function HeroCarousel({ api, s, root, go, verder, onEerste }) {
   const [items, ready] = useSourceProducts(api, s.source, s.limit || 5);
   const [hold, setHold] = useState(false);
   const [idx, setIdx] = useRotate(items.length, 6500, hold);
@@ -93,7 +96,8 @@ function HeroCarousel({ api, s, root, go }) {
       onPointerDown={(e) => { if (e.pointerType !== 'mouse') start.current = e.clientX; }}
       onPointerUp={(e) => { if (start.current == null) return; const dx = e.clientX - start.current; start.current = null; if (Math.abs(dx) > 50) { setHold(true); goto(idx + (dx < 0 ? 1 : -1)); } }}>
       <div className="shop-sport-track" style={{ transform: `translateX(${-idx * 100}%)` }}>
-        {items.map((p, k) => <HeroSlide key={p.ref} api={api} p={p} active={k === idx} badge={s.badge} root={root} go={go} first={k === 0} />)}
+        {items.map((p, k) => <HeroSlide key={p.ref} api={api} p={p} active={k === idx} badge={s.badge} root={root} go={go} first={k === 0}
+          foto={k === 0 || verder || k === idx} onFoto={k === 0 ? onEerste : undefined} />)}
       </div>
       {n > 1 && (
         <div className="shop-sport-carousel-nav">
@@ -106,7 +110,7 @@ function HeroCarousel({ api, s, root, go }) {
   );
 }
 
-function Showcase({ api, tree, root, go }) {
+function Showcase({ api, tree, root, go, verder = true }) {
   const list = (Array.isArray(tree) ? tree : []).flatMap((c) => [c, ...(c.children || [])]).filter((c) => safeImg(c.image) && (c.count == null || c.count > 0)).slice(0, 6);
   const [hold, setHold] = useState(false);
   const [i] = useRotate(list.length, 4500, hold);
@@ -121,7 +125,7 @@ function Showcase({ api, tree, root, go }) {
         const to = `/categorie/${nodeSlug(c)}`;
         return (
           <a key={c.path} href={`${root}${to}`} onClick={nav(go, to)} className="shop-sport-showcase-slide" aria-hidden={k === i ? undefined : 'true'} tabIndex={k === i ? undefined : -1} data-on={k === i ? '1' : undefined}>
-            <img {...imgAttrs(safeImg(c.image), '(min-width: 1024px) 30vw, 100vw')} width={800} height={600} alt="" loading={k ? 'lazy' : 'eager'} />
+            {verder && <img {...imgAttrs(safeImg(c.image), '(min-width: 1024px) 30vw, 100vw')} width={800} height={600} alt="" loading="lazy" />}
             <span className="shop-sport-chip">{c.count ? tNLt`${fmtCount(c.count)} modellen` : tNL("Categorie")}</span>
             <span className="shop-sport-display shop-sport-showcase-name">{c.name}</span>
             <span className="shop-sport-showcase-go">{k === i && from ? tNLt`Vanaf ${money(from)}` : tNL("Bekijk")} <ProIcon name="arrow" size={14} /></span>
@@ -156,13 +160,15 @@ function FinderCard({ tree, s }) {
 function SportHero({ api, s, root, go }) {
   const [tree] = useLoad(api, 'categories', () => api('/categories'));
   const aside = s.showcase !== 'off' || s.finder !== 'off';
+  const [verder, setVerder] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setVerder(true), 6000); return () => clearTimeout(t); }, []); // geen eerste foto: niet blijven wachten
   return (
     <div className="shop-sport-herowrap">
       <div className="shop-sport-hero" data-aside={aside ? '1' : undefined}>
-        <HeroCarousel api={api} s={s} root={root} go={go} />
+        <HeroCarousel api={api} s={s} root={root} go={go} verder={verder} onEerste={() => setVerder(true)} />
         {aside && (
           <div className="shop-sport-aside">
-            {s.showcase !== 'off' && <Showcase api={api} tree={tree} root={root} go={go} />}
+            {s.showcase !== 'off' && <Showcase api={api} tree={tree} root={root} go={go} verder={verder} />}
             {s.finder !== 'off' && <FinderCard tree={tree} s={s} />}
           </div>
         )}
@@ -171,9 +177,13 @@ function SportHero({ api, s, root, go }) {
   );
 }
 
+const opTelefoon = () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 699px)').matches;
+const bovenaan = () => opTelefoon() && window.scrollY < window.innerHeight * 0.8;
+
 function SportFab({ s, root, go }) {
   const [hide, setHide] = useState(false);
-  const [top, setTop] = useState(false);
+  const [top, setTop] = useState(bovenaan);
+  const [geweest, setGeweest] = useState(!top); // pas maken als hij voor het eerst nodig is: onzichtbaar meetekenen hield het eerste beeld op
   useEffect(() => {
     const foot = document.querySelector('footer');
     if (!foot || typeof IntersectionObserver === 'undefined') return undefined;
@@ -183,13 +193,13 @@ function SportFab({ s, root, go }) {
   }, []);
   // Telefoon: de knop pas tonen als de carrousel grotendeels voorbij is, anders ligt hij over de pijlen en stippen.
   useEffect(() => {
-    if (typeof window.matchMedia !== 'function' || !window.matchMedia('(max-width: 699px)').matches) return undefined;
-    const on = () => setTop(window.scrollY < window.innerHeight * 0.8);
+    if (!opTelefoon()) return undefined;
+    const on = () => { const b = bovenaan(); setTop(b); if (!b) setGeweest(true); };
     on();
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
-  if (!s.label) return null;
+  if (!s.label || !geweest) return null;
   return (
     <div className="shop-sport-fab" data-hide={hide || top ? '1' : undefined}>
       {s.action === 'link' && s.link ? <ThemeLink link={s.link} root={root} go={go}>{s.label}</ThemeLink>

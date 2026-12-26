@@ -18,7 +18,7 @@ export function sportCss(s) {
   const M = '@media (min-width:700px)';
   return [
     `${s}{--sp-pad:clamp(16px,3vw,32px);--sp-ink:var(--shop-text);--sp-sub:var(--shop-muted);--sp-line:var(--shop-border);--sp-soft:var(--shop-surface);`
-      + `--sp-soft2:color-mix(in srgb,var(--shop-primary) 6%,var(--shop-surface));--sp-deal:#ffc400;--sp-good:#109e58;--sp-r:24px;`
+      + `--sp-soft2:color-mix(in srgb,var(--shop-primary) 6%,var(--shop-surface));--sp-deal:#ffc400;--sp-good:#0b7a43;--sp-r:24px;`
       + `--sp-mono:ui-monospace,'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;--sp-ease:cubic-bezier(.2,.7,.2,1)}`,
     `${s} .shop-sport-display{${display}}`,
     `${s} .shop-sport-eyebrow{${mono}font-size:11px;color:var(--shop-primary);margin:0 0 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}`,
@@ -50,13 +50,14 @@ export function sportCss(s) {
     `${s} .shop-sport-stock--out{color:var(--sp-sub)}`,
     `${s} .shop-sport-old{color:var(--sp-sub);font-size:14px;font-weight:400}`,
     `${s} .shop-sport-price--sale{color:var(--shop-primary)}`,
-    `${s} .shop-sport-crumbs{display:flex;flex-wrap:wrap;gap:6px 10px;${mono}font-size:11px;color:var(--sp-sub);margin:0 0 18px}`,
+    `${s} .shop-sport-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;${mono}font-size:11px;color:var(--sp-sub);margin:0 0 18px}`,
     `${s} .shop-sport-crumbs a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:24px}${s} .shop-sport-crumbs a:hover{color:var(--sp-ink)}`,
     `${s} .shop-sport-msg{margin-top:10px;font-size:14px}${s} .shop-sport-msg a{color:var(--sp-ink);font-weight:600}`,
 
     // ── Gedeelde onderdelen in deze stijl ───────────────────────────────────
     `${s} main{min-height:100vh}`,
     `${s} h2.shop-title{${display}font-size:clamp(26px,3vw,40px)}`,
+    `${s} .shop-home-all{padding-top:32px}`,
     `${s} .shop-btn.shop-btn{border-radius:var(--shop-radius,12px);font-weight:600}`,
     `${s} main section:has(.shop-carousel-track){max-width:var(--shop-max,1480px)!important;padding-left:var(--sp-pad)!important;padding-right:var(--sp-pad)!important}`,
     `${s} .shop-carousel-btn{width:44px;height:44px;border-radius:999px}`,
@@ -239,7 +240,7 @@ export function sportCss(s) {
     `${s} .shop-sport-card-title{font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3}`,
     `${s} .shop-sport-specs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}`,
     `${s} .shop-sport-spec{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--sp-soft);box-shadow:inset 0 0 0 1px var(--sp-line);min-width:0}`,
-    `${s} .shop-sport-spec span{${mono}font-size:10.5px;letter-spacing:.08em;color:var(--sp-sub)}`,
+    `${s} .shop-sport-spec span{${mono}font-size:12px;letter-spacing:.08em;color:var(--sp-sub)}`,
     `${s} .shop-sport-spec b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
     `${s} .shop-sport-card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px}`,
     `${s} .shop-sport-card-buy{display:flex;flex-direction:column;gap:6px}`,
@@ -268,6 +269,8 @@ export function sportCss(s) {
     `${s} .shop-sport-cathero{${bleed}position:relative;isolation:isolate;overflow:hidden;background:var(--sp-ink);color:#fff;margin-top:-1px;margin-bottom:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:420px}`,
     // Telefoon: inhoud bovenaan en voordelen onderaan, zodat een kortere titel of kruimelpad na het laden de kop niet verschuift.
     `@media (max-width:1023px){${s} .shop-sport-cathero{justify-content:space-between}}`,
+    `@media (max-width:699px){${s} .shop-sport-cathero.shop-sport-cathero{min-height:236px;margin-bottom:14px}${s} .shop-sport-cathero-usps.shop-sport-cathero-usps{display:none}${s} .shop-sport-cathero .shop-sport-cathero-in{padding-top:14px;padding-bottom:18px}${s} .shop-sport-cathero .shop-sport-cathero-h{font-size:clamp(40px,12vw,56px);margin-bottom:16px}${s} .shop-sport-cathero .shop-sport-crumbs{margin-bottom:8px}${s} .shop-sport-cathero-btns{flex-wrap:nowrap}${s} .shop-sport-cathero-btns .shop-sport-pillbtn{padding-left:15px;padding-right:15px;font-size:14px;min-width:0}}`,
+    `${s} .shop-lijst-balk{position:sticky;top:var(--sp-head,0px);z-index:5;padding:6px 0;background:var(--shop-bg,#fff)}@media (max-height:500px){${s} .shop-lijst-balk{position:static}}`,
     `${s} .shop-sport-cathero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}`,
     `${s} .shop-sport-cathero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(11,17,32,.88),rgba(11,17,32,.45) 60%,rgba(11,17,32,.2)),linear-gradient(0deg,rgba(11,17,32,.7),transparent 45%)}`,
     `${s} .shop-sport-cathero-in{${wrap}width:100%;display:grid;gap:28px;padding-top:40px;padding-bottom:28px}`,
@@ -301,14 +304,14 @@ export function sportCss(s) {
     `${s} .shop-sport-thumbs img{width:100%;height:100%;object-fit:cover;display:block}`,
     `${s} .shop-sport-thumbs>button[aria-current]{box-shadow:0 0 0 2px var(--sp-ink)}`,
     `${s} .shop-sport-buy{display:flex;flex-direction:column;gap:14px;min-width:0}`,
-    `${s} .shop-sport-brandlink{text-decoration:none;margin:0}`,
+    `${s} .shop-sport-brandlink{text-decoration:none;margin:0;min-height:44px}`,
     `${s} .shop-sport-h1{font-size:clamp(28px,2.6vw,34px);margin:0}`,
     `${s} .shop-sport-sub{margin:-8px 0 0;font-size:14px}`,
     `${s} .shop-sport-benefits{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}`,
     `${s} .shop-sport-benefits li{display:flex;align-items:center;gap:6px}${s} .shop-sport-benefits svg{color:var(--sp-good)}`,
     `${s} .shop-sport-keyspecs{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin:0;border-top:1px solid var(--sp-line);border-bottom:1px solid var(--sp-line)}`,
     `${s} .shop-sport-keyspecs div{padding:10px 12px 10px 0}`,
-    `${s} .shop-sport-keyspecs dt{${mono}font-size:10.5px;letter-spacing:.08em;color:var(--sp-sub)}`,
+    `${s} .shop-sport-keyspecs dt{${mono}font-size:12px;letter-spacing:.08em;color:var(--sp-sub)}`,
     `${s} .shop-sport-keyspecs dd{margin:2px 0 0;font-size:13px;font-weight:600}`,
     `${s} .shop-sport-label{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;margin:0 0 8px}`,
     `${s} .shop-sport-choose{display:flex;flex-direction:column;gap:4px}`,
@@ -437,7 +440,7 @@ export function sportCss(s) {
     `${s} .shop-sport-footer-bottom{${wrap}display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:28px;border-top:1px solid var(--sp-line)}`,
     `${s} .shop-sport-pay{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}`,
     `${s} .shop-sport-pay li{padding:5px 9px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--sp-line);font-size:12px;font-weight:600}`,
-    `${s} .shop-sport-legal{display:flex;flex-wrap:wrap;gap:6px 18px;${mono}font-size:11px;color:var(--sp-sub)}`,
+    `${s} .shop-sport-legal{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;${mono}font-size:11px;color:var(--sp-sub)}`,
     `${s} .shop-sport-legal a,${s} .shop-sport-legal button{color:inherit;text-decoration:none;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}`,
     `${s} .shop-sport-legal a:hover,${s} .shop-sport-legal button:hover{color:var(--sp-ink)}`,
     `${M}{${s} .shop-sport-footer-main{grid-template-columns:repeat(2,1fr)}}`,

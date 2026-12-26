@@ -31,7 +31,7 @@ import { SizeAdviceNote } from '../sizing/SizeAdvice';
 import UgcGallery from './UgcGallery';
 import ProductSafety from './ProductSafety';
 import { shownAttributes, attrLabel, attrValue, deliveryText } from './ProProduct';
-import { keySpecs, bikeType, splitSize, frameFor, isBike, leaseMonthly, TAX_BRACKETS, LENGTHS, imgAttrs } from './sportKit';
+import { keySpecs, bikeType, splitSize, keuzeNaam, frameFor, isBike, leaseMonthly, TAX_BRACKETS, LENGTHS, imgAttrs } from './sportKit';
 import { SportModal } from './SportFinder';
 import { SportCard } from './SportCards';
 
@@ -359,7 +359,7 @@ export function SportProductView(props) {
           {!canConfigure && <ColorwayChoice colorways={colorways} value={props.colorway ?? null} onPick={pickColorway} dotOf={dotOf} />}
           {!onlyOne && !single && (
             <div ref={sizesRef} className="shop-sport-choose">
-              <div className="shop-sport-label"><span>{batteries.length ? tNL("Framemaat") : sized.length ? tNL("Maat") : tNL("Uitvoering")}</span><SizeChart chart={extras?.size_chart} /></div>
+              <div className="shop-sport-label"><span>{keuzeNaam(sized.map((v) => v.size))}</span><SizeChart chart={extras?.size_chart} /></div>
               {batteries.length > 0 ? <>
                 <div className="shop-sport-sizes">
                   {frames.map((f) => {
@@ -463,8 +463,8 @@ export function SportProductView(props) {
       {wcfg?.ugc?.enabled && wcfg?.ugc?.product?.enabled !== false && <UgcGallery api={api} go={go} root={root} placement="product" refId={p.ref} />}
       {wcfg?.reviews?.questions !== false && <Questions api={api} refId={p.ref} />}
       <RecentlyViewed items={recent} root={root} go={go} eur={eur} />
-      <Similar api={api} p={p} root={root} go={go} />
-      <WidgetRows api={api} page="product" refId={p.ref} go={go} token={token} />
+      {/* De eigen rij alleen als de winkel zelf geen aanbevelingen heeft: anders staan er twee keer vergelijkbare fietsen. */}
+      <WidgetRows api={api} page="product" refId={p.ref} go={go} token={token} fallback={<Similar api={api} p={p} root={root} go={go} />} />
       {config && <Configurator p={p} sizeVariants={sizeVariants} variant={variant} pick={pick} colorways={colorways} colorway={props.colorway} pickColorway={pickColorway} dotOf={dotOf}
         preorder={preorder} price={price} eur={eur} onAdd={onAdd} onClose={() => setConfig(false)} />}
       {added && !err && <Added p={p} v={added.v} qty={added.qty} img={images[0]} eur={eur} m={m} root={root} go={go} onClose={() => setAdded(null)} />}

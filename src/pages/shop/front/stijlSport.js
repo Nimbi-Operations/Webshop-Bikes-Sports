@@ -4,3 +4,4 @@ export { SportProductGrid } from './SportCards';
 export { SportProductView } from './SportProduct';
 export { SportCategoryHead, renderSportSection } from './SportSections';
 export { sportCss as css } from './sportCss';
+export { keuzeNaam } from './sportKit';
