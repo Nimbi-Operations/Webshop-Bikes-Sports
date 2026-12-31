@@ -12,6 +12,7 @@ import { ShopLook, productImg } from './proKit';
 import { ProIcon } from './ProIcons';
 import { productPath } from '../productPath';
 import { BUDGETS, LENGTHS, frameFor, imgAttrs } from './sportKit';
+import { Vanaf } from './geld';
 
 const EVENT = 'nimbi:sport-finder';
 /** Keuzehulp openen, eventueel met een soort al gekozen (pad van de categorie). */
@@ -119,7 +120,7 @@ function Finder({ start, go, root, onClose }) {
                     <span className="shop-sport-match-text">
                       <span className="shop-sport-mono">{p.brand}</span>
                       <b>{p.title}</b>
-                      <span>{money(p.price)}{frame ? <> <span className="shop-sport-chip">{tNLt`Framemaat ${frame}`}</span></> : null}</span>
+                      <span><Vanaf p={p} />{money(p.price)}{frame ? <> <span className="shop-sport-chip">{tNLt`Framemaat ${frame}`}</span></> : null}</span>
                     </span>
                     <ProIcon name="arrow" size={16} />
                   </a>

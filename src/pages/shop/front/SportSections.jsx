@@ -19,12 +19,19 @@ import { productAlt } from '../legal/a11y';
 import { shownAttributes, attrLabel, attrValue } from './ProProduct';
 import { keySpecs, bikeType, imgAttrs } from './sportKit';
 import { openFinder, finderTypes } from './SportFinder';
+import { kies, nieuw, Blok } from './vorm'; // vorige of nieuwe vorm van de winkel
+import { Vanaf } from './geld';
+import { tShop } from './shopTexts';
 
 export const SPORT_SECTIONS = ['sport_hero', 'sport_fab'];
 const enc = encodeURIComponent;
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nav = (go, to) => (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); go(to); };
 
+/** Tekst waarin een woord als "e-bike" niet op het streepje over twee regels breekt. */
+function Heel({ t }) {
+  return <span>{String(t || '').split(/(\b\w-\w+)/).map((x, i) => (i % 2 ? <span key={i} style={{ whiteSpace: 'nowrap' }}>{x}</span> : x))}</span>;
+}
 /** Index die elke ms verspringt over n items, tenzij gepauzeerd, n < 2 of de bezoeker minder beweging wil. */
 function useRotate(n, ms, paused) {
   const [i, setI] = useState(0);
@@ -57,15 +64,15 @@ function HeroSlide({ api, p, active, badge, root, go, first, foto = true, onFoto
         </span>
       </a>
       <div className="shop-sport-slide-info">
-        <p className="shop-sport-eyebrow"><span>{p.brand}</span>{kind && <span className="shop-sport-muted">{kind}</span>}</p>
-        <h2 className="shop-sport-display shop-sport-slide-h"><a href={`${root}${to}`} onClick={nav(go, to)}>{p.title}</a></h2>
+        <p className="shop-sport-eyebrow"><span>{p.brand}</span>{kind && <span className="shop-sport-muted">{kies(kind, tShop(kind))}</span>}</p>
+        <h2 className="shop-sport-display shop-sport-slide-h"><a href={`${root}${to}`} onClick={nav(go, to)}>{nieuw() ? <Heel t={p.title} /> : p.title}</a></h2>
         {specs.length > 0 && (
           <ul className="shop-sport-checks">
             {specs.map((x) => <li key={x.k}><ProIcon name="check" size={14} /><span>{attrLabel(x.k)}</span> <b>{attrValue(x.value)}</b></li>)}
           </ul>
         )}
         <div className="shop-sport-slide-price">
-          <span className="shop-sport-display shop-sport-bigprice">{money(p.price)}</span>
+          <span className="shop-sport-display shop-sport-bigprice"><Vanaf p={p} />{money(p.price)}</span>
           {sale && <s className="shop-sport-old"><span className="shop-sr-only">{tNL("Oude prijs")} </span>{money(p.list_price)}</s>}
           {sale && <span className="shop-sport-chip shop-sport-chip--deal">{tNLt`${money(off)} korting`}</span>}
         </div>
@@ -127,7 +134,7 @@ function Showcase({ api, tree, root, go, verder = true }) {
           <a key={c.path} href={`${root}${to}`} onClick={nav(go, to)} className="shop-sport-showcase-slide" aria-hidden={k === i ? undefined : 'true'} tabIndex={k === i ? undefined : -1} data-on={k === i ? '1' : undefined}>
             {verder && <img {...imgAttrs(safeImg(c.image), '(min-width: 1024px) 30vw, 100vw')} width={800} height={600} alt="" loading="lazy" />}
             <span className="shop-sport-chip">{c.count ? tNLt`${fmtCount(c.count)} modellen` : tNL("Categorie")}</span>
-            <span className="shop-sport-display shop-sport-showcase-name">{c.name}</span>
+            <span className="shop-sport-display shop-sport-showcase-name">{kies(c.name, tShop(c.name))}</span>
             <span className="shop-sport-showcase-go">{k === i && from ? tNLt`Vanaf ${money(from)}` : tNL("Bekijk")} <ProIcon name="arrow" size={14} /></span>
           </a>
         );
@@ -150,7 +157,7 @@ function FinderCard({ tree, s }) {
       </div>
       <ul>
         {types.map((t) => (
-          <li key={t.path}><button type="button" onClick={() => openFinder(t.path)}><span className="shop-sport-mono">{t.name}</span><span className="shop-sport-mono shop-sport-muted">{t.count ?? ''}</span></button></li>
+          <li key={t.path}><button type="button" onClick={() => openFinder(t.path)}><span className="shop-sport-mono">{kies(t.name, tShop(t.name))}</span><span className="shop-sport-mono shop-sport-muted">{t.count ?? ''}</span></button></li>
         ))}
       </ul>
     </div>
@@ -234,26 +241,27 @@ export function SportCategoryHead({ title, crumbs, total, image = null, eyebrow 
               ))}
             </nav>
           )}
-          {eyebrow && <p className="shop-sport-eyebrow shop-sport-eyebrow--line">{eyebrow}</p>}
+          {eyebrow && !nieuw() && <p className="shop-sport-eyebrow shop-sport-eyebrow--line">{eyebrow}</p>}
           <h1 className="shop-sport-display shop-sport-cathero-h">{title}</h1>
           <div className="shop-sport-cathero-btns">
-            <button type="button" className="shop-sport-pillbtn" onClick={toResults}>{total != null ? tNLt`Bekijk ${fmtCount(total)} modellen` : tNL("Bekijk de modellen")}</button>
+            {!nieuw() && <button type="button" className="shop-sport-pillbtn" onClick={toResults}>{total != null ? tNLt`Bekijk ${fmtCount(total)} modellen` : tNL("Bekijk de modellen")}</button>}
             {bikes && <button type="button" className="shop-sport-pillbtn shop-sport-pillbtn--ghost" onClick={() => openFinder(path)}>{tNL("Keuzehulp")}</button>}
           </div>
         </div>
-        {(total != null || brands.top.length > 0) && (
+        {kies(total != null || brands.top.length > 0, brands.top.length > 0) && (
           <aside className="shop-sport-cathero-stats" aria-label={tNL("In deze categorie")}>
-            {total != null && <div><span className="shop-sport-eyebrow">{tNL("Modellen")}</span><b className="shop-sport-display">{fmtCount(total)}</b></div>}
-            {brands.top.length > 0 && (
+            <Blok>
+              {nieuw() ? <><span className="shop-sport-eyebrow">{tNL("Merken")}</span><ul>{brands.top.map((b) => <li key={b.value}>{onBrand ? <button type="button" onClick={() => onBrand(b.value)}>{b.label}</button> : <span>{b.label}</span>}<span className="shop-sport-mono">{b.count}</span></li>)}</ul></> : <>{total != null && <div><span className="shop-sport-eyebrow">{tNL("Modellen")}</span><b className="shop-sport-display">{fmtCount(total)}</b></div>}{brands.top.length > 0 && (
               <div>
                 <span className="shop-sport-eyebrow">{tNL("Merken")}</span>
                 <ul>{brands.top.map((b) => <li key={b.value}>{onBrand ? <button type="button" onClick={() => onBrand(b.value)}>{b.label}</button> : <span>{b.label}</span>}<span className="shop-sport-mono">{b.count}</span></li>)}</ul>
               </div>
-            )}
+            )}</>}
+            </Blok>
           </aside>
         )}
       </div>
-      {usps.length > 0 && <ul className="shop-sport-cathero-usps">{usps.map((u) => <li key={u}><ProIcon name="check" size={14} />{u}</li>)}</ul>}
+      {!nieuw() && usps.length > 0 && <ul className="shop-sport-cathero-usps">{usps.map((u) => <li key={u}><ProIcon name="check" size={14} />{u}</li>)}</ul>}
     </section>
   );
 }

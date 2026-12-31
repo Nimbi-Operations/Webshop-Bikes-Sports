@@ -18,11 +18,12 @@ import { ProductQuestionLink } from '../service/ShopService';
 import { shopSlug } from '../checkout/ui';
 import { CmsBlocks, BrandTeaser } from './CmsViews';
 import { ShopLook, productImg } from './proKit';
+import { toonPrijs } from './geld';
 import { ProIcon } from './ProIcons';
 import { useLoad } from './storeData';
 import { merchantHidden } from '../merchantVisibility';
 import { ColorwayChoice } from './ColorwayChoice';
-import { tShop } from './shopTexts';
+import { tShop, winkelWoord } from './shopTexts';
 import { deliveryText as estimateText, returnCheckText } from '../levering';
 import { productAlt } from '../legal/a11y';
 import { productPath } from '../productPath';
@@ -34,6 +35,7 @@ import { shownAttributes, attrLabel, attrValue, deliveryText } from './ProProduc
 import { keySpecs, bikeType, splitSize, keuzeNaam, frameFor, isBike, leaseMonthly, TAX_BRACKETS, LENGTHS, imgAttrs } from './sportKit';
 import { SportModal } from './SportFinder';
 import { SportCard } from './SportCards';
+import { kies, nieuw } from './vorm'; // vorige of nieuwe vorm van de winkel
 
 const enc = encodeURIComponent;
 function nav(go, to) { return (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); go(to); }; }
@@ -214,7 +216,7 @@ function Configurator({ p, sizeVariants, variant, pick, colorways, colorway, pic
         <div className="shop-sport-config-btns">
           {i > 0 && <button type="button" className="shop-sport-btn shop-sport-btn--ghost" onClick={() => setI(i - 1)}>{tNL("Terug")}</button>}
           {k !== 'sum' ? <button type="button" className="shop-sport-btn shop-sport-btn--ink" disabled={k === 'frame' && !cur.frame} onClick={() => setI(i + 1)}>{tNL("Volgende")}</button>
-            : <button type="button" className="shop-sport-btn shop-sport-btn--cart" disabled={!variant} onClick={() => { onClose(); onAdd(); }}>{tNL("In winkelwagen")}</button>}
+            : <button type="button" className="shop-sport-btn shop-sport-btn--cart" disabled={!variant} onClick={() => { onClose(); onAdd(); }}>{winkelWoord("In winkelwagen")}</button>}
         </div>
       </div>
     </SportModal>
@@ -244,7 +246,7 @@ function Added({ p, v, qty, img, eur, m, root, go, onClose }) {
             <div><dt>{tNL("Prijs")}</dt><dd>{eur((v?.price || 0) * qty)}</dd></div>
           </dl>
           <div className="shop-sport-added-btns">
-            <a href={`${root}/afrekenen`} className="shop-sport-btn shop-sport-btn--ink" onClick={(e) => { nav(go, '/afrekenen')(e); onClose(); }}>{tNL("Afrekenen")}</a>
+            <a href={`${root}/afrekenen`} className="shop-sport-btn shop-sport-btn--ink" onClick={(e) => { nav(go, '/afrekenen')(e); onClose(); }}>{winkelWoord("Afrekenen")}</a>
             <a href={`${root}/winkelwagen`} className="shop-sport-btn shop-sport-btn--ghost" onClick={(e) => { nav(go, '/winkelwagen')(e); onClose(); }}>{tNL("Naar winkelmand")}</a>
             <button type="button" className="shop-sport-btn shop-sport-btn--ghost" onClick={onClose}>{tNL("Verder winkelen")}</button>
           </div>
@@ -268,8 +270,7 @@ export function SportProductView(props) {
   const [added, setAdded] = useState(null);
   const hasVideo = !!videoMode(extras?.video);
   const images = (Array.isArray(props.images) ? props.images : (p.images || [])).slice(0, 8);
-  const price = variant?.price ?? base?.price;
-  const list = variant ? variant.list_price : base?.list_price;
+  const { price, list, from } = toonPrijs(sizeVariants, variant, base); // nog niets gekozen en de prijzen verschillen: "vanaf"
   const onSale = list != null && price != null && Number(list) > Number(price) + 0.004;
   const desc = textOnly(p.description);
   const parts = String(p.category || '').split('>').map((x) => x.trim()).filter(Boolean);
@@ -297,6 +298,7 @@ export function SportProductView(props) {
   const sized = sizeVariants.filter((v) => v.size);
   const onlyOne = sizeVariants.length === 1 && !sizeVariants[0].size && !sizeVariants[0].color;
   const single = sizeVariants.length === 1;
+  const eenKleur = new Set(sizeVariants.map((v) => v.color || '')).size === 1 && sizeVariants.every((v) => v.size); // één kleur: die hoeft niet bij elke maat
   const maxQty = Math.max(1, Math.min(10, variant && !variant.in_stock && preorder ? 10 : variant?.stock ?? 10));
   const pick = (v) => { setVariant(v); setErr(null); };
   const ok = (v) => v.in_stock || !!preorder;
@@ -312,11 +314,12 @@ export function SportProductView(props) {
   useEffect(() => {
     const el = addRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(([e]) => setBar(!e.isIntersecting));
+    const io = (nieuw() ? new IntersectionObserver(([e]) => setBar(!e.isIntersecting && (window.innerWidth <= 900 || e.boundingClientRect.top < 0))) : new IntersectionObserver(([e]) => setBar(!e.isIntersecting))); // op een breed scherm pas als je de knop voorbij bent
     io.observe(el);
     return () => io.disconnect();
   }, []);
   const needSize = sized.length > 0 && !variant?.size;
+  const knoptekst = needSize ? (frames.length && sized.some((v) => /cm/.test(v.size)) ? tNL("Kies een framemaat") : tNL("Kies een maat")) : winkelWoord("In winkelwagen"); // op de koopknop en op de balk onderaan
   const onAdd = async () => {
     if (!ready()) { if (sizesRef.current) sizesRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const v = variant;
@@ -332,9 +335,9 @@ export function SportProductView(props) {
   return (
     <div className="shop-sport-pdp-page">
       <div className="shop-sport-stickybuy" hidden={!bar}>
-        <span className="shop-sport-stickybuy-title">{images[0] && <img {...imgAttrs(images[0], '56px', 160)} width={112} height={84} alt="" />}<span><b>{p.title}</b><span>{eur(price)}</span></span></span>
+        <span className="shop-sport-stickybuy-title">{images[0] && <img {...imgAttrs(images[0], '56px', 160)} width={112} height={84} alt="" />}<span><b>{p.title}</b><span>{nieuw() && (from && <small className="shop-vanaf">{tNL("vanaf")} </small>)}{eur(price)}</span></span></span>
         <button type="button" className="shop-sport-btn shop-sport-btn--cart" onClick={needSize ? () => sizesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : onAdd}>
-          {needSize ? (frames.length && sized.some((v) => /cm/.test(v.size)) ? tNL("Kies een framemaat") : tNL("Kies een maat")) : tNL("In winkelwagen")}
+          {knoptekst}
         </button>
       </div>
       <nav aria-label={tNL("Kruimelpad")} className="shop-sport-crumbs shop-sport-crumbs--pdp">
@@ -378,7 +381,7 @@ export function SportProductView(props) {
                     return (
                       <button key={v.sku_ref} type="button" className="shop-sport-size" disabled={!orderable} aria-pressed={variant?.sku_ref === v.sku_ref}
                         data-preorder={!v.in_stock && preorder ? '1' : undefined} title={!v.in_stock && preorder ? preorder.text : undefined} onClick={() => pick(v)}>
-                        {[v.size, colorways.length ? null : v.color].filter(Boolean).join(' / ') || tNL("Standaard")}
+                        {[v.size, kies(colorways.length, colorways.length || eenKleur) ? null : v.color].filter(Boolean).join(' / ') || tNL("Standaard")}
                         {!orderable && <span className="shop-sr-only"> {tNL("Uitverkocht")}</span>}
                       </button>
                     );
@@ -397,7 +400,7 @@ export function SportProductView(props) {
             onPick={(size) => { const v = sizeVariants.find((x) => x.size === size && ok(x)); if (v) pick(v); }} />
           <div className="shop-sport-pricebox">
             <div className="shop-sport-pricerow">
-              <span className="shop-sport-display shop-sport-pdp-price">{eur(shown)}</span>
+              <span className="shop-sport-display shop-sport-pdp-price">{nieuw() && (from && <small className="shop-vanaf">{tNL("vanaf")} </small>)}{eur(shown)}</span>
               {onSale && <s className="shop-sport-old"><span className="shop-sr-only">{tNL("Oude prijs")} </span>{eur(incl ? list : Number(list) / 1.21)}</s>}
               {onSale && <span className="shop-sport-chip shop-sport-chip--deal">{tNLt`${eur(off)} korting`}</span>}
             </div>
@@ -405,8 +408,7 @@ export function SportProductView(props) {
               <button type="button" aria-pressed={incl} onClick={() => setIncl(true)}>{tNL("Incl. btw")}</button>
               <button type="button" aria-pressed={!incl} onClick={() => setIncl(false)}>{tNL("Excl. btw")}</button>
             </span>
-          </div>
-          {bike && <LeaseWidget price={price} eur={eur} />}
+          </div>{!nieuw() && (bike && <LeaseWidget price={price} eur={eur} />)}
           <PreorderNotice preorder={preorder} variant={variant} />
           <StoreAvailability api={api} refId={p.ref} variant={variant} />
           <Personalisation fields={extras?.personalisation} values={pers} onChange={setPers} missing={missing} />
@@ -415,10 +417,11 @@ export function SportProductView(props) {
             <select aria-label={tNL("Aantal")} value={qty} onChange={(e) => setQty(Number(e.target.value))}>
               {Array.from({ length: maxQty }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
             </select>
-            <button type="button" className="shop-sport-btn shop-sport-btn--cart shop-sport-add" onClick={onAdd}><ProIcon name="bag" size={17} />{tNL("In winkelwagen")}</button>
+            <button type="button" className="shop-sport-btn shop-sport-btn--cart shop-sport-add" onClick={onAdd}><ProIcon name="bag" size={17} />{kies(tNL("In winkelwagen"), knoptekst)}</button>
           </div>
           <Err text={err} />
           {msg && !added && <div role="status" className="shop-sport-msg">{msg} <a href={`${root}/winkelwagen`} onClick={nav(go, '/winkelwagen')}>{tNL("Naar winkelwagen")}</a></div>}
+          {nieuw() && (bike && <LeaseWidget price={price} eur={eur} />)}{/* onder de knop: die moet op een gewoon scherm meteen te zien zijn */}
           {service.length > 0 && (
             <ul className="shop-sport-trust">
               {service.map((x) => <li key={x.k}><span className="shop-sport-trust-icon"><ProIcon name={x.icon} size={16} /></span><span><b>{x.k}</b><span>{x.v}</span></span></li>)}
@@ -446,7 +449,7 @@ export function SportProductView(props) {
         <section className="shop-sport-dossier" aria-labelledby="shop-sport-dossier-h">
           <div className="shop-sport-dossier-head">
             <p className="shop-sport-eyebrow">{tNL("Specificaties")}</p>
-            <h2 id="shop-sport-dossier-h" className="shop-sport-display">{tNL("Technisch dossier.")}</h2>
+            <h2 id="shop-sport-dossier-h" className="shop-sport-display">{tNL(kies("Technisch dossier.", "Technisch dossier"))}</h2>
           </div>
           <div className="shop-sport-dossier-body">
             {desc && <div><h3 className="shop-sport-colhead">{bike ? tNL("Over deze fiets") : tNL("Over dit product")}</h3><div className="shop-sport-desc">{desc}</div></div>}

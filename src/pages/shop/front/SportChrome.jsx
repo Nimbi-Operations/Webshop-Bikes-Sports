@@ -14,6 +14,7 @@ import { ProIcon } from './ProIcons';
 import { returnCheckText } from '../levering';
 import { SportFinderHost, openFinder } from './SportFinder';
 import { imgAttrs } from './sportKit';
+import { nieuw } from './vorm'; // vorige of nieuwe vorm van de winkel
 
 /** true als het scherm smaller is dan px (volgt het draaien van de telefoon). */
 export function useNarrow(px = 1024) {
@@ -62,7 +63,7 @@ function SportMega({ item, Link, root, go, close }) {
       <div className="shop-sport-mega-in">
         <div className="shop-sport-mega-intro">
           <p className="shop-sport-eyebrow">{tNL("Categorie")}</p>
-          <p className="shop-sport-display shop-sport-mega-title">{item.label}.</p>
+          <p className="shop-sport-display shop-sport-mega-title">{item.label}{!nieuw() && (".")}</p>
           {item.link && <Link link={item.link} root={root} go={go} onClick={close} className="shop-sport-underline">{tNLt`Alles in ${item.label}`}</Link>}
         </div>
         <div className="shop-sport-mega-cols" data-deep={deep ? '1' : undefined}>
@@ -233,7 +234,7 @@ export function SportFooter({ f, shop, info, cols, legal, ct, socialCol, root, g
       <div className="shop-sport-footer-main" style={{ '--n': Math.max(1, cols.length + (socialCol ? 1 : 0)) }}>
         <div className="shop-sport-footer-about">
           <p className="shop-sport-eyebrow">{tNL("Klantenservice")}</p>
-          <p className="shop-sport-display shop-sport-footer-name">{shop.name}.</p>
+          <p className="shop-sport-display shop-sport-footer-name">{shop.name}{!nieuw() && (".")}</p>
           {f.about && <p className="shop-sport-muted">{f.about}</p>}
           {contact.length > 0 && <dl>{contact.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         </div>

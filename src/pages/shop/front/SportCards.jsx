@@ -8,6 +8,7 @@ import React, { useContext } from 'react';
 import { tNL } from '../../../i18n/tNL';
 import { ShopLook, cardBadges, sizeRange, productImg } from './proKit';
 import { imgAttrs } from './sportKit';
+import { nieuw } from './vorm'; // vorige of nieuwe vorm van de winkel
 import { ProIcon } from './ProIcons';
 import { productPath } from '../productPath';
 import { productAlt } from '../legal/a11y';
@@ -87,10 +88,10 @@ function Breaker() {
 }
 
 /** Rooster met kaarten (zelfde props als ProductGrid in ShopPage). */
-export function SportProductGrid({ items, go, onPick = null }) {
+export function SportProductGrid({ items, go, onPick = null, rij = false }) {
   const { root = '', money } = useContext(ShopLook);
   const list = items || [];
-  const breakAt = list.length > 6 && isBikeList(list) ? 6 : -1;
+  const breakAt = list.length > 6 && isBikeList(list) && !(rij && nieuw()) ? 6 : -1; // rij: schuifrij op de homepage, daar is de kaart te smal
   return (
     <div className="shop-sport-grid">
       {list.map((p, i) => (

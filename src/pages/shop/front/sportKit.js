@@ -1,4 +1,4 @@
-// Stijl Fietsen en sport (layout 'sport'): pure hulpjes zonder API en zonder DOM, los te testen (SportSections.test.jsx).
+// Stijl Fietsen en sport (layout 'sport'): pure hulpjes zonder API en zonder DOM, los te testen.
 // Kerngetallen uit de kenmerken van de feed, framemaat bij een lichaamslengte, maten met een accukeuze uit elkaar
 // halen, en een indicatie voor een fiets van de zaak.
 
